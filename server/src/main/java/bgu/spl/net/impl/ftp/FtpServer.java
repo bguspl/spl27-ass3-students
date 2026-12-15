@@ -6,8 +6,6 @@ package bgu.spl.net.impl.ftp;
  * Usage:  FtpServer <port> <tpc|reactor>
  *   tpc     -> Server.threadPerClient(...)
  *   reactor -> Server.reactor(...)
- * Usage:  FtpServer report
- *   prints the report with FtpReport.printReport() and exits (no server is started)
  *
  * TODO (students): parse the arguments, create the Connections implementation,
  * and start the chosen server with FtpProtocol and FtpEncoderDecoder.
@@ -15,13 +13,8 @@ package bgu.spl.net.impl.ftp;
 public class FtpServer {
 
     public static void main(String[] args) {
-        if (args.length == 1 && args[0].equals("report")) {
-            FtpReport.printReport();
-            return;
-        }
-
         if (args.length < 2) {
-            System.out.println("usage: FtpServer <port> <tpc|reactor>  or  FtpServer report");
+            System.out.println("usage: FtpServer <port> <tpc|reactor>");
             System.exit(1);
         }
 
