@@ -4,6 +4,7 @@ import bgu.spl.net.api.MessageEncoderDecoder;
 import bgu.spl.net.api.MessagingProtocol;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.channels.CancelledKeyException;
 import java.nio.channels.ClosedSelectorException;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
@@ -81,6 +82,8 @@ public class Reactor<T> implements Server<T> {
 
     /*package*/ void updateInterestedOps(SocketChannel chan, int ops) {
         final SelectionKey key = chan.keyFor(selector);
+        if (key == null) return; //the channel was already closed
+
         if (Thread.currentThread() == selectorThread) {
             key.interestOps(ops);
         } else {
@@ -121,7 +124,11 @@ public class Reactor<T> implements Server<T> {
 
     private void runSelectionThreadTasks() {
         while (!selectorTasks.isEmpty()) {
-            selectorTasks.remove().run();
+            try {
+                selectorTasks.remove().run();
+            } catch (CancelledKeyException ex) {
+                //do nothing - the channel was closed before the task ran
+            }
         }
     }
 

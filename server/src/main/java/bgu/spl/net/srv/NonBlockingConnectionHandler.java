@@ -81,7 +81,7 @@ public class NonBlockingConnectionHandler<T> implements ConnectionHandler<T> {
     }
 
     public void continueWrite() {
-        while (!writeQueue.isEmpty()) {
+        while (!writeQueue.isEmpty() && chan.isOpen()) {
             try {
                 ByteBuffer top = writeQueue.peek();
                 chan.write(top);
