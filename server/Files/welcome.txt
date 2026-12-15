@@ -1,0 +1,2 @@
+Welcome to the SPL27 FTP server.
+This file is stored in the server Files folder.

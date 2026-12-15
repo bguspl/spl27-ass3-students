@@ -1,0 +1,32 @@
+{
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "mvn compile (server)",
+            "command": "mvn",
+            "args": ["compile"],
+            "options": {
+                "cwd": "${workspaceFolder}/server"
+            }
+        },
+        {
+            "type": "shell",
+            "label": "make FtpClient",
+            "command": "make",
+            "args": ["FtpClient"],
+            "options": {
+                "cwd": "${workspaceFolder}/client"
+            }
+        },
+        {
+            "type": "shell",
+            "label": "run SQL server (python)",
+            "command": "python3",
+            "args": ["data/sql_server.py", "7778"],
+            "options": {
+                "cwd": "${workspaceFolder}/data"
+            }
+        }
+    ],
+    "version": "2.0.0"
+}
