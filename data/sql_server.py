@@ -1,26 +1,5 @@
 #!/usr/bin/env python3
-"""
-SQL server for the FTP assignment (SPL27 EX3, stage 3 - database integration).
-
-This server is complete. It receives SQL strings from the Java server and executes them
-on an SQLite database. You do not need to change it. The SQL strings that the Java server
-sends are written by you (see main.tex, section 4.4).
-
-Protocol:
-  - Each request is ONE SQL statement, encoded in UTF-8 and terminated by a zero byte ('\\0').
-  - Each reply is ONE message, encoded in UTF-8 and terminated by a zero byte.
-
-Replies:
-  SUCCESS                   -> a statement that does not return rows (INSERT, UPDATE, DELETE, CREATE...) succeeded
-  SUCCESS\\n<row>\\n<row>...  -> a SELECT succeeded. Each row is its values joined with TAB ('\\t'),
-                              and a NULL value is written as the text NULL
-  ERROR:<message>           -> the statement failed
-
-A statement is treated as a query when it starts with SELECT, and as a command otherwise.
-
-IMPORTANT:
-DO NOT CHANGE the server name, the database file name, the port, or the reply format above.
-"""
+"""SQL server for the FTP assignment. Do not change this file."""
 
 import socket
 import sqlite3
@@ -28,18 +7,17 @@ import sys
 import threading
 
 
-SERVER_NAME = "FTP_PYTHON_SQL_SERVER"  # DO NOT CHANGE!
-DB_FILE = "ftp_server.db"              # DO NOT CHANGE!
+SERVER_NAME = "FTP_PYTHON_SQL_SERVER"
+DB_FILE = "ftp_server.db"
 DEFAULT_PORT = 7778
 
-# One SQLite connection is shared by all client threads, so every use is protected by a lock.
+# the connection is shared by all the client threads
 _db_lock = threading.Lock()
 _connection = None
 
 
 def recv_null_terminated(sock: socket.socket, buffer: bytearray):
-    """Returns the next zero-terminated message, or None when the client disconnected.
-    'buffer' keeps bytes that arrived after the previous message."""
+    # buffer keeps the bytes that arrived after the previous message
     while True:
         if 0 in buffer:
             end = buffer.index(0)
@@ -53,7 +31,6 @@ def recv_null_terminated(sock: socket.socket, buffer: bytearray):
 
 
 def init_database():
-    """Opens the SQLite database file (created if it does not exist)."""
     global _connection
     _connection = sqlite3.connect(DB_FILE, check_same_thread=False)
     _connection.execute("PRAGMA foreign_keys = ON")
@@ -62,23 +39,21 @@ def init_database():
 
 
 def execute_sql_command(sql_command: str) -> str:
-    """Executes a statement that does not return rows and commits it."""
     with _db_lock:
         try:
             _connection.execute(sql_command)
             _connection.commit()
             return "SUCCESS"
-        except sqlite3.Error as e:
+        except (sqlite3.Error, sqlite3.Warning) as e:
             _connection.rollback()
             return f"ERROR:{e}"
 
 
 def execute_sql_query(sql_query: str) -> str:
-    """Executes a SELECT and returns the rows in the reply format described above."""
     with _db_lock:
         try:
             rows = _connection.execute(sql_query).fetchall()
-        except sqlite3.Error as e:
+        except (sqlite3.Error, sqlite3.Warning) as e:
             return f"ERROR:{e}"
 
     lines = ["SUCCESS"]
@@ -88,7 +63,6 @@ def execute_sql_query(sql_query: str) -> str:
 
 
 def execute_sql(sql: str) -> str:
-    """Chooses between a query and a command according to the first keyword."""
     if sql.lstrip().upper().startswith("SELECT"):
         return execute_sql_query(sql)
     return execute_sql_command(sql)
