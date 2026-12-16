@@ -2,10 +2,6 @@
 
 using boost::asio::ip::tcp;
 
-using std::cin;
-using std::cout;
-using std::cerr;
-using std::endl;
 using std::string;
 
 ConnectionHandler::ConnectionHandler(string host, short port) : host_(host), port_(port), io_service_(),
@@ -16,10 +12,8 @@ ConnectionHandler::~ConnectionHandler() {
 }
 
 bool ConnectionHandler::connect() {
-	std::cout << "Starting connect to "
-	          << host_ << ":" << port_ << std::endl;
 	try {
-		tcp::endpoint endpoint(boost::asio::ip::address::from_string(host_), port_); // the server endpoint
+		tcp::endpoint endpoint(boost::asio::ip::address::from_string(host_), port_);
 		boost::system::error_code error;
 		socket_.connect(endpoint, error);
 		if (error)
@@ -58,7 +52,7 @@ bool ConnectionHandler::sendBytes(const char bytes[], int bytesToWrite) {
 		if (error)
 			throw boost::system::system_error(error);
 	} catch (std::exception &e) {
-		std::cerr << "recv failed (Error: " << e.what() << ')' << std::endl;
+		std::cerr << "send failed (Error: " << e.what() << ')' << std::endl;
 		return false;
 	}
 	return true;
@@ -75,8 +69,6 @@ bool ConnectionHandler::sendLine(std::string &line) {
 
 bool ConnectionHandler::getFrameAscii(std::string &frame, char delimiter) {
 	char ch;
-	// Stop when we encounter the null character.
-	// Notice that the null character is not appended to the frame string.
 	try {
 		do {
 			if (!getBytes(&ch, 1)) {
@@ -98,11 +90,10 @@ bool ConnectionHandler::sendFrameAscii(const std::string &frame, char delimiter)
 	return sendBytes(&delimiter, 1);
 }
 
-// Close down the connection properly.
 void ConnectionHandler::close() {
 	try {
 		socket_.close();
 	} catch (...) {
-		std::cout << "closing failed: connection already closed" << std::endl;
+		std::cerr << "closing failed: connection already closed" << std::endl;
 	}
 }
