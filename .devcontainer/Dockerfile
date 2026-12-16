@@ -9,15 +9,13 @@ RUN apt-get -y install git sqlite3
 RUN apt-get -y install gdb
 RUN apt-get -y install wget
 
-# maven 3.6.3
 RUN wget https://archive.apache.org/dist/maven/maven-3/3.6.3/binaries/apache-maven-3.6.3-bin.tar.gz
 RUN tar -xvf apache-maven-3.6.3-bin.tar.gz
 RUN mv apache-maven-3.6.3 /opt/
 RUN rm apache-maven-3.6.3-bin.tar.gz
 ENV PATH="/opt/apache-maven-3.6.3/bin:$PATH"
 
-# non-root user with UID 1000 (the UID of the first user on WSL and most Linux hosts),
-# so the files created in the mounted project folder belong to the student
+# UID 1000 is the default user in WSL
 RUN useradd -m -u 1000 -s /bin/bash spl
 USER spl
 WORKDIR /home/spl
