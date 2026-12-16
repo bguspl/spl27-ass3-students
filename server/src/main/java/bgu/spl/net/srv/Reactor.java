@@ -42,7 +42,7 @@ public class Reactor<T> implements Server<T> {
         try (Selector selector = Selector.open();
                 ServerSocketChannel serverSock = ServerSocketChannel.open()) {
 
-            this.selector = selector; //just to be able to close
+            this.selector = selector;
 
             serverSock.bind(new InetSocketAddress(port));
             serverSock.configureBlocking(false);
@@ -65,14 +65,13 @@ public class Reactor<T> implements Server<T> {
                     }
                 }
 
-                selector.selectedKeys().clear(); //clear the selected keys set so that we can know about new events
+                selector.selectedKeys().clear();
 
             }
 
         } catch (ClosedSelectorException ex) {
-            //do nothing - server was requested to be closed
+            // server was closed
         } catch (IOException ex) {
-            //this is an error
             ex.printStackTrace();
         }
 
@@ -82,7 +81,7 @@ public class Reactor<T> implements Server<T> {
 
     /*package*/ void updateInterestedOps(SocketChannel chan, int ops) {
         final SelectionKey key = chan.keyFor(selector);
-        if (key == null) return; //the channel was already closed
+        if (key == null) return; // channel already closed
 
         if (Thread.currentThread() == selectorThread) {
             key.interestOps(ops);
@@ -127,7 +126,7 @@ public class Reactor<T> implements Server<T> {
             try {
                 selectorTasks.remove().run();
             } catch (CancelledKeyException ex) {
-                //do nothing - the channel was closed before the task ran
+                // channel already closed
             }
         }
     }
